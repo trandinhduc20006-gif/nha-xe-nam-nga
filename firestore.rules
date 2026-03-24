@@ -1,0 +1,58 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: bookings
+    // Fields:
+    //   - pickup: string (required)
+    //   - destination: string (required)
+    //   - dateTime: string (required, ISO 8601)
+    //   - phone: string (required)
+    //   - name: string (required)
+    //   - status: string (required, enum: ['pending', 'confirmed', 'completed', 'cancelled'])
+    //   - createdAt: string (required, ISO 8601)
+    //
+    // Collection: users
+    // Fields:
+    //   - email: string (required)
+    //   - role: string (required, enum: ['admin', 'user'])
+    //
+    // ===============================================================
+
+    // Helper Functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() &&
+        (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' ||
+          (request.auth.token.email == "trandinhduc20006@gmail.com" && request.auth.token.email_verified == true));
+    }
+
+    function isValidBooking(data) {
+      return data.pickup is string && data.pickup.size() > 0 && data.pickup.size() < 200 &&
+             data.destination is string && data.destination.size() > 0 && data.destination.size() < 200 &&
+             data.phone is string && data.phone.size() >= 10 && data.phone.size() <= 15 &&
+             data.name is string && data.name.size() > 0 && data.name.size() < 100 &&
+             data.status in ['pending', 'confirmed', 'completed', 'cancelled'] &&
+             data.dateTime is string &&
+             data.createdAt is string;
+    }
+
+    match /bookings/{bookingId} {
+      // Anyone can create a booking
+      allow create: if isValidBooking(request.resource.data);
+      // Only admin can read or update bookings
+      allow read, update, delete: if isAdmin();
+    }
+
+    match /users/{userId} {
+      allow read: if isAuthenticated() && (request.auth.uid == userId || isAdmin());
+      allow write: if isAdmin();
+    }
+  }
+}

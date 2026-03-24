@@ -1,0 +1,39 @@
+{
+  "entities": {
+    "Booking": {
+      "title": "Booking",
+      "description": "A booking request from a customer",
+      "type": "object",
+      "properties": {
+        "pickup": { "type": "string", "description": "Pickup location" },
+        "destination": { "type": "string", "description": "Destination location" },
+        "dateTime": { "type": "string", "format": "date-time", "description": "Pickup date and time" },
+        "phone": { "type": "string", "description": "Customer phone number" },
+        "name": { "type": "string", "description": "Customer name" },
+        "status": { "type": "string", "enum": ["pending", "confirmed", "completed", "cancelled"], "description": "Booking status" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation timestamp" }
+      },
+      "required": ["pickup", "destination", "dateTime", "phone", "name", "status", "createdAt"]
+    },
+    "User": {
+      "title": "User",
+      "description": "User profile for admin",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "format": "email" },
+        "role": { "type": "string", "enum": ["admin", "user"] }
+      },
+      "required": ["email", "role"]
+    }
+  },
+  "firestore": {
+    "/bookings/{bookingId}": {
+      "schema": "Booking",
+      "description": "Collection of booking requests"
+    },
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "Collection of user profiles"
+    }
+  }
+}
